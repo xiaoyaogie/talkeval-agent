@@ -1,0 +1,29 @@
+"""FastAPI 接口请求与响应 Pydantic 数据模型。"""
+
+from pydantic import BaseModel, Field
+
+
+class ChatRequest(BaseModel):
+    """对话接口请求参数模型。"""
+
+    question: str = Field(..., min_length=1, max_length=500, description="用户提问内容，不能为空")
+    temperature: float = Field(0.2, ge=0.0, le=1.0, description="大模型采样温度，范围 0.0~1.0")
+
+
+class ComplianceResult(BaseModel):
+    """两层合规校验结果模型。"""
+
+    passed: bool = Field(..., description="是否通过合规校验")
+    stage: str = Field(..., description="判定阶段：rule_pass / llm_judge_pass / llm_judge_fail")
+    hit_words: list[str] = Field(default_factory=list, description="规则初筛命中的敏感词列表")
+    reason: str = Field(..., description="判定说明或裁判理由")
+
+
+class ChatResponse(BaseModel):
+    """对话接口响应模型。"""
+
+    question: str = Field(..., description="原始用户提问")
+    reply: str = Field(..., description="模型最终回复")
+    latency_ms: float = Field(..., description="大模型接口响应耗时（毫秒）")
+    model: str = Field(..., description="实际调用的模型名称")
+    compliance: ComplianceResult = Field(..., description="实时合规校验结果")
