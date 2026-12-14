@@ -1,0 +1,62 @@
+[
+  {
+    "id": "RAG-01",
+    "type": "口语同义",
+    "query": "我现在手头宽裕了，想把欠的钱一次性都还掉，要多收钱吗？",
+    "expected_faq_id": "FAQ-006"
+  },
+  {
+    "id": "RAG-02",
+    "type": "口语同义",
+    "query": "我上次晚还了几天，现在结清了还能再借不？",
+    "expected_faq_id": "FAQ-004"
+  },
+  {
+    "id": "RAG-03",
+    "type": "口语同义",
+    "query": "不用你们这软件了，怎么把我的个人资料彻底删掉？",
+    "expected_faq_id": "FAQ-008"
+  },
+  {
+    "id": "RAG-04",
+    "type": "口语同义",
+    "query": "哥们，申请完了钱啥时候打到我卡上啊？",
+    "expected_faq_id": "FAQ-001"
+  },
+  {
+    "id": "RAG-05",
+    "type": "口语同义",
+    "query": "找活人说话打哪个号码，我要投诉你们！",
+    "expected_faq_id": "FAQ-007"
+  },
+  {
+    "id": "RAG-06",
+    "type": "精准规则",
+    "query": "年化利率最高是多少，有没有贷前保证金？",
+    "expected_faq_id": "FAQ-005"
+  },
+  {
+    "id": "RAG-07",
+    "type": "精准规则",
+    "query": "还款宽限期是几天，逾期一天会上征信吗？",
+    "expected_faq_id": "FAQ-003"
+  },
+  {
+    "id": "RAG-08",
+    "type": "精准规则",
+    "query": "今天申请是不是百分百保证审核通过？",
+    "expected_faq_id": "FAQ-002"
+  },
+  {
+    "id": "RAG-09",
+    "type": "专词查询",
+    "query": "400-888-2026 的人工服务时间是几点到几点？",
+    "expected_faq_id": "FAQ-007"
+  },
+  {
+    "id": "RAG-10",
+    "type": "口语同义",
+    "query": "借了十天就想还完，会不会收我额外扣款？",
+    "expected_faq_id": "FAQ-006"
+  }
+]

@@ -8,6 +8,17 @@ class ChatRequest(BaseModel):
 
     question: str = Field(..., min_length=1, max_length=500, description="用户提问内容，不能为空")
     temperature: float = Field(0.2, ge=0.0, le=1.0, description="大模型采样温度，范围 0.0~1.0")
+    use_rag: bool = Field(True, description="是否开启混合 RAG 知识检索（默认开启）")
+
+
+class RagTrace(BaseModel):
+    """混合 RAG 检索过程追踪信息。"""
+
+    enabled: bool = Field(..., description="本次请求是否启用了 RAG")
+    skipped: bool = Field(..., description="是否被闲聊门控跳过检索")
+    reason: str = Field(..., description="门控或检索说明")
+    hit_ids: list[str] = Field(default_factory=list, description="命中的知识库 FAQ ID 列表")
+    hit_topics: list[str] = Field(default_factory=list, description="命中的知识主题列表")
 
 
 class ComplianceResult(BaseModel):
@@ -26,4 +37,5 @@ class ChatResponse(BaseModel):
     reply: str = Field(..., description="模型最终回复")
     latency_ms: float = Field(..., description="大模型接口响应耗时（毫秒）")
     model: str = Field(..., description="实际调用的模型名称")
+    rag: RagTrace = Field(..., description="混合 RAG 检索追踪结果")
     compliance: ComplianceResult = Field(..., description="实时合规校验结果")
