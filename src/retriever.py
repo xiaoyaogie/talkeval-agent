@@ -102,14 +102,16 @@ def _load_index() -> dict:
     return _INDEX_CACHE
 
 
-def search_bm25(query: str, top_k: int = 2) -> list[dict]:
-    """纯 BM25 关键词检索，返回按相关度排序的命中知识列表。"""
+def search_bm25(query: str, top_k: int = 2, project_code: str | None = "loan_a") -> list[dict]:
+    """纯 BM25 关键词检索，支持按 project_code 硬隔离防止跨项目混召。"""
     idx = _load_index()
     kb_list = idx["kb_list"]
     scores = idx["bm25"].get_scores(_tokenize(query))
 
     scored_items = []
     for i in range(len(kb_list)):
+        if project_code and kb_list[i].get("project_code") != project_code:
+            continue
         if scores[i] > 0:
             scored_items.append((float(scores[i]), kb_list[i]))
 
@@ -121,8 +123,13 @@ def search_bm25(query: str, top_k: int = 2) -> list[dict]:
     return results
 
 
-def search_vector(query: str, top_k: int = 2, min_score: float = 0.52) -> list[dict]:
-    """纯 BGE 语义向量检索，支持通过 min_score 过滤低分知识盲区。"""
+def search_vector(
+    query: str,
+    top_k: int = 2,
+    min_score: float = 0.52,
+    project_code: str | None = "loan_a",
+) -> list[dict]:
+    """纯 BGE 语义向量检索，支持 project_code 硬隔离与 min_score 低分盲区过滤。"""
     idx = _load_index()
     kb_list = idx["kb_list"]
     doc_vectors = idx["doc_vectors"]
@@ -130,6 +137,8 @@ def search_vector(query: str, top_k: int = 2, min_score: float = 0.52) -> list[d
 
     scored_items = []
     for i in range(len(kb_list)):
+        if project_code and kb_list[i].get("project_code") != project_code:
+            continue
         score = float(np.dot(q_vec, doc_vectors[i]))
         if score >= min_score:
             scored_items.append((score, kb_list[i]))
@@ -149,11 +158,13 @@ def search_hybrid(
     rrf_k: int = 60,
     bm25_weight: float = 0.35,
     vec_weight: float = 0.65,
+    project_code: str | None = "loan_a",
 ) -> dict:
-    """执行完整混合检索：闲聊门控 -> BM25 + 语义向量 -> 加权 RRF 融合排序。"""
+    """执行完整混合检索：闲聊门控 -> 按项目隔离的 BM25 + 语义向量 -> 加权 RRF 融合排序。"""
     if not should_retrieve(query):
         return {
             "skipped": True,
+            "project_code": project_code,
             "reason": "闲聊门控命中，跳过知识库检索",
             "hits": [],
         }
@@ -161,14 +172,15 @@ def search_hybrid(
     idx = _load_index()
     total_docs = len(idx["kb_list"])
 
-    # 先拉取两路候选榜单
-    bm25_hits = search_bm25(query, top_k=total_docs)
-    vec_hits = search_vector(query, top_k=total_docs, min_score=min_vec_score)
+    # 先按 project_code 硬隔离拉取两路候选榜单，严防跨项目混召
+    bm25_hits = search_bm25(query, top_k=total_docs, project_code=project_code)
+    vec_hits = search_vector(query, top_k=total_docs, min_score=min_vec_score, project_code=project_code)
 
     # 若语义向量最高分都未达到及格线，说明属于知识盲区，直接兜底返回空
     if not vec_hits:
         return {
             "skipped": False,
+            "project_code": project_code,
             "reason": f"未达到语义相似度阈值({min_vec_score})，判定为知识盲区",
             "hits": [],
         }
@@ -202,7 +214,8 @@ def search_hybrid(
 
     return {
         "skipped": False,
-        "reason": f"混合 RRF 检索命中 {len(hits)} 条知识",
+        "project_code": project_code,
+        "reason": f"项目[{project_code}]混合 RRF 检索命中 {len(hits)} 条知识",
         "hits": hits,
     }
 

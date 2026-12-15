@@ -38,14 +38,14 @@ def load_compliance_policy() -> dict:
 app = FastAPI(
     title="TalkEval Agent API",
     description="面向金融与客服场景的可评测 AI 助手后端服务（混合 RAG + 长期记忆 + 实时合规质检）",
-    version="0.4.0",
+    version="1.0.0",
 )
 
 
 @app.get("/health")
 def health_check() -> dict:
     """服务存活探针接口。"""
-    return {"status": "ok", "version": "0.4.0"}
+    return {"status": "ok", "version": "1.0.0"}
 
 
 @app.get("/v1/memory/{user_id}")
@@ -69,9 +69,9 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
         loaded_memory = get_user_memory(req.user_id)
         system_prompt = build_memory_system_prompt(system_prompt, loaded_memory)
 
-    # 2. 执行混合 RAG 检索并拼接参考知识
+    # 2. 执行按项目隔离的混合 RAG 检索并拼接参考知识
     if req.use_rag:
-        rag_result = search_hybrid(req.question, top_k=2)
+        rag_result = search_hybrid(req.question, top_k=2, project_code=req.project_code)
         system_prompt = build_rag_system_prompt(system_prompt, rag_result)
 
         hit_ids = []
@@ -82,6 +82,7 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
 
         rag_trace = RagTrace(
             enabled=True,
+            project_code=req.project_code,
             skipped=rag_result["skipped"],
             reason=rag_result["reason"],
             hit_ids=hit_ids,
@@ -90,6 +91,7 @@ def chat_endpoint(req: ChatRequest) -> ChatResponse:
     else:
         rag_trace = RagTrace(
             enabled=False,
+            project_code=req.project_code,
             skipped=True,
             reason="请求参数关闭了 RAG",
             hit_ids=[],

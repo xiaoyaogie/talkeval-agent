@@ -8,6 +8,7 @@ class ChatRequest(BaseModel):
 
     question: str = Field(..., min_length=1, max_length=500, description="用户提问内容，不能为空")
     user_id: str | None = Field(None, min_length=1, max_length=64, description="用户唯一标识（传入后启用跨会话长期记忆）")
+    project_code: str = Field("loan_a", min_length=1, max_length=32, description="业务项目编码，用于知识库多项目隔离防混召")
     temperature: float = Field(0.2, ge=0.0, le=1.0, description="大模型采样温度，范围 0.0~1.0")
     use_rag: bool = Field(True, description="是否开启混合 RAG 知识检索（默认开启）")
 
@@ -16,6 +17,7 @@ class RagTrace(BaseModel):
     """混合 RAG 检索过程追踪信息。"""
 
     enabled: bool = Field(..., description="本次请求是否启用了 RAG")
+    project_code: str = Field(..., description="本次检索限定的项目编码")
     skipped: bool = Field(..., description="是否被闲聊门控跳过检索")
     reason: str = Field(..., description="门控或检索说明")
     hit_ids: list[str] = Field(default_factory=list, description="命中的知识库 FAQ ID 列表")

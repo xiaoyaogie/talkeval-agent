@@ -35,9 +35,9 @@ def _load_forbidden_words() -> list[str]:
 
 
 @mcp.tool()
-def search_financial_faq(query: str, top_k: int = 2) -> dict:
-    """检索金融客服官方知识库（混合 BM25 + BGE 语义向量 + 闲聊门控与盲区过滤）。"""
-    rag_res = search_hybrid(query, top_k=top_k)
+def search_financial_faq(query: str, project_code: str = "loan_a", top_k: int = 2) -> dict:
+    """检索金融客服官方知识库（支持按 project_code 多项目隔离防混召、混合检索与盲区过滤）。"""
+    rag_res = search_hybrid(query, top_k=top_k, project_code=project_code)
 
     items = []
     for h in rag_res["hits"]:
@@ -45,6 +45,7 @@ def search_financial_faq(query: str, top_k: int = 2) -> dict:
         items.append(
             {
                 "id": doc["id"],
+                "project_code": doc.get("project_code"),
                 "topic": doc["topic"],
                 "answer": doc["answer"],
                 "rrf_score": h["score"],
@@ -52,6 +53,7 @@ def search_financial_faq(query: str, top_k: int = 2) -> dict:
         )
 
     return {
+        "project_code": project_code,
         "skipped": rag_res["skipped"],
         "reason": rag_res["reason"],
         "hits": items,
