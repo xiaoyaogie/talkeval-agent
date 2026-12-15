@@ -1,0 +1,25 @@
+name: CI - Pytest Offline Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装项目依赖
+        run: pip install -r requirements.txt
+
+      - name: 运行离线 Pytest 核心单测（9 条）
+        run: pytest -v
